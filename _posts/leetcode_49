@@ -1,0 +1,119 @@
+---
+title: "LeetCode 49：字母异位词分组（Group Anagrams）"
+date: 2026-12-12
+categories:
+  - LeetCode
+tags:
+  - Python
+---
+
+# 题目
+
+给定一个字符串数组 `strs`，将字母异位词组合在一起。字母异位词指由相同字母重新排列形成的字符串。
+
+示例：
+
+```python
+strs = ["eat", "tea", "tan", "ate", "nat", "bat"]
+```
+
+期望输出：
+
+```text
+[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
+```
+
+其中：
+
+- `"eat"`、`"tea"`、`"ate"` 是字母异位词
+- `"tan"`、`"nat"` 是字母异位词
+- `"bat"` 单独一组
+
+# 思路
+
+对于每个字符串，统计其中 `a` 到 `z` 每个字母出现的次数。
+
+例如：
+
+```text
+"eat" -> (1, 0, 0, 0, 1, 0, ..., 1, ...)
+"tea" -> (1, 0, 0, 0, 1, 0, ..., 1, ...)
+"ate" -> (1, 0, 0, 0, 1, 0, ..., 1, ...)
+```
+
+由于字母异位词的字符计数完全相同，因此可以把计数数组转换成元组，作为哈希表的 key。
+
+同一个 key 下的字符串就是同一组字母异位词。
+
+> 关于 `Counter`：`Counter` 本身是可变对象，不能直接作为字典的 key。  
+> 如果要使用 `Counter`，可以转换为 `tuple(sorted(counter.items()))` 或 `frozenset` 等可哈希结构。  
+> 使用长度为 26 的计数数组并转换为元组，逻辑更直接。
+
+# 代码实现
+
+```python
+class Solution:
+    def groupAnagrams(self, strs: list[str]) -> list[list[str]]:
+        rec = {}
+
+        for s in strs:
+            cnt = [0] * 26
+
+            for ch in s:
+                cnt[ord(ch) - ord('a')] += 1
+
+            key = tuple(cnt)
+
+            if key not in rec:
+                rec[key] = []
+
+            rec[key].append(s)
+
+        return list(rec.values())
+
+
+if __name__ == "__main__":
+    s = Solution()
+    result = s.groupAnagrams(
+        strs=["eat", "tea", "tan", "ate", "nat", "bat"]
+    )
+    print(result)
+```
+
+运行结果：
+
+```text
+[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
+```
+
+# 复杂度分析
+
+设字符串数组长度为 `n`，字符串平均长度为 `L`。
+
+## 时间复杂度
+
+```text
+O(n * L)
+```
+
+每个字符串需要遍历一次，统计每个字符出现次数。
+
+## 空间复杂度
+
+```text
+O(n * 26)
+```
+
+哈希表中最多保存 `n` 个 key，每个 key 是长度为 26 的元组。返回值本身也需要保存所有字符串。
+
+# 小结
+
+关键是如何处理异位词将分类结果的问题，要求是输出list[list]。处理的方式就是统计词频，以词频为key, str为value,这样异位词就能够准确的分类。
+
+计数法更快，cnt = [0] * 26
+
+```python
+key = tuple(cnt)
+```
+
+将列表转换为元组后，才能作为字典的 key 使用。
